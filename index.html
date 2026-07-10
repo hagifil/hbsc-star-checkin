@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ѕвезда на денот — брз чек-ин за добросостојба</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-900:#0F2635;
+    --ink-800:#16394D;
+    --ink-700:#1F4A63;
+    --cloud:#F4F8F7;
+    --mist:#AFC4CE;
+    --coral:#FF8966;
+    --coral-dim:#E6714F;
+    --mint:#8FD9C4;
+    --gold:#F2C879;
+    --line: rgba(244,248,247,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, #1c4c63 0%, transparent 60%),
+      radial-gradient(ellipse 700px 600px at 110% 20%, #123244 0%, transparent 55%),
+      linear-gradient(180deg, var(--ink-900) 0%, var(--ink-800) 100%);
+    color:var(--cloud);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  /* ambient stars */
+  .stars{position:fixed; inset:0; z-index:0; pointer-events:none;}
+  .stars span{
+    position:absolute; width:2px; height:2px; border-radius:50%;
+    background:var(--cloud); opacity:0.35;
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  @keyframes twinkle{ 0%,100%{opacity:.15} 50%{opacity:.7} }
+
+  .wrap{
+    position:relative; z-index:1;
+    max-width:640px; margin:0 auto;
+    padding:56px 24px 80px;
+  }
+  header{ margin-bottom:40px; }
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--mint); margin-bottom:14px; display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{ content:''; width:6px; height:6px; border-radius:50%; background:var(--mint); box-shadow:0 0 8px var(--mint);}
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(32px, 7vw, 46px);
+    line-height:1.08;
+    margin:0 0 16px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{ font-style:normal; color:var(--coral); }
+  .lede{
+    color:var(--mist); font-size:16px; line-height:1.6; max-width:52ch;
+  }
+  .source{
+    margin-top:14px; font-size:13px; color:var(--mist); opacity:0.8;
+  }
+  .source a{ color:var(--mint); text-decoration:none; border-bottom:1px solid rgba(143,217,196,0.35); }
+
+  /* Card */
+  .card{
+    background:linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:32px;
+    backdrop-filter: blur(6px);
+    margin-top:8px;
+  }
+
+  /* Screens */
+  .screen{ display:none; }
+  .screen.active{ display:block; animation: fadeUp .5s ease both; }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
+
+  /* Intro */
+  .start-btn{
+    margin-top:28px;
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--coral); color:var(--ink-900);
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:16px;
+    padding:14px 26px; border-radius:100px; border:none; cursor:pointer;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .start-btn:hover{ background:var(--coral-dim); transform:translateY(-1px); }
+  .start-btn:active{ transform:translateY(0px); }
+  .start-btn:focus-visible{ outline:2px solid var(--mint); outline-offset:3px; }
+
+  /* Question flow */
+  .progress{
+    display:flex; gap:6px; margin-bottom:26px;
+  }
+  .progress i{
+    flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,0.12);
+    overflow:hidden; position:relative;
+  }
+  .progress i.done::after{
+    content:''; position:absolute; inset:0; background:var(--mint);
+  }
+  .progress i.current::after{
+    content:''; position:absolute; inset:0; background:var(--coral);
+  }
+
+  .q-label{
+    font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--mist);
+    letter-spacing:0.08em; text-transform:uppercase; margin-bottom:10px;
+  }
+  .q-title{
+    font-family:'Space Grotesk', sans-serif; font-weight:600;
+    font-size:22px; line-height:1.3; margin:0 0 24px;
+  }
+  .scale{
+    display:flex; justify-content:space-between; gap:8px; margin-bottom:8px;
+  }
+  .scale button{
+    flex:1; aspect-ratio:1; border-radius:14px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.03);
+    color:var(--cloud);
+    font-family:'Space Grotesk', sans-serif; font-size:22px;
+    cursor:pointer; transition: all .15s ease;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .scale button:hover{ border-color:var(--mint); background:rgba(143,217,196,0.08); }
+  .scale button.selected{
+    background:var(--mint); color:var(--ink-900); border-color:var(--mint);
+    transform:scale(1.05);
+  }
+  .scale-labels{
+    display:flex; justify-content:space-between; font-size:12px; color:var(--mist);
+    margin-bottom:28px;
+  }
+  .nav-row{ display:flex; justify-content:space-between; align-items:center; }
+  .ghost-btn{
+    background:none; border:none; color:var(--mist); font-size:14px; cursor:pointer;
+    font-family:'Inter', sans-serif; padding:8px;
+  }
+  .ghost-btn:hover{ color:var(--cloud); }
+
+  /* Result screen */
+  .result-top{ display:flex; gap:28px; flex-wrap:wrap; align-items:center; }
+  #starChart{ flex:0 0 240px; }
+  .result-text{ flex:1; min-width:220px; }
+  .tag{
+    display:inline-block; font-family:'JetBrains Mono', monospace; font-size:12px;
+    padding:4px 10px; border-radius:100px; background:rgba(255,137,102,0.15);
+    color:var(--coral); letter-spacing:0.06em; text-transform:uppercase; margin-bottom:12px;
+  }
+  .result-text h2{
+    font-family:'Space Grotesk', sans-serif; font-size:24px; margin:0 0 10px; line-height:1.25;
+  }
+  .result-text p{ color:var(--mist); font-size:15px; line-height:1.6; margin:0 0 6px;}
+
+  .dims{
+    margin-top:28px; display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  }
+  .dim{
+    border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+    background:rgba(255,255,255,0.02);
+  }
+  .dim .dn{ font-size:12px; color:var(--mist); margin-bottom:6px; }
+  .dim .dv{ font-family:'JetBrains Mono', monospace; font-size:20px; font-weight:700; color:var(--mint); }
+
+  .tip-box{
+    margin-top:24px; padding:18px 20px; border-radius:14px;
+    background:rgba(242,200,121,0.08); border:1px solid rgba(242,200,121,0.25);
+  }
+  .tip-box .tl{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--gold); margin-bottom:8px;
+  }
+  .tip-box p{ margin:0; font-size:14.5px; line-height:1.6; color:var(--cloud); }
+
+  .retry-btn{
+    margin-top:26px;
+    background:none; border:1px solid var(--line); color:var(--cloud);
+    font-family:'Space Grotesk', sans-serif; font-size:14px; font-weight:600;
+    padding:12px 22px; border-radius:100px; cursor:pointer;
+  }
+  .retry-btn:hover{ border-color:var(--mint); color:var(--mint); }
+
+  footer{
+    margin-top:48px; font-size:12.5px; color:var(--mist); opacity:0.6; line-height:1.6;
+  }
+
+  @media (max-width:480px){
+    .scale button{ font-size:17px; border-radius:10px; }
+    .card{ padding:22px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Инспирирано од HBSC студијата</div>
+    <h1>Ѕвезда <em>на денот</em></h1>
+    <p class="lede">Пет прашања, еден момент за себе. Провери како стоиш денес со расположението, сонот, стресот, движењето и другарствата — и добиј мал совет скроен за тебе.</p>
+    <p class="source">Податоци и контекст: <a href="https://www.hbsc.org" target="_blank" rel="noopener">HBSC International Study</a> · <a href="https://www.mkhbsc.com" target="_blank" rel="noopener">MK HBSC Platform</a></p>
+  </header>
+
+  <div class="card">
+
+    <!-- INTRO -->
+    <div class="screen active" id="screen-intro">
+      <p class="q-label">Пред да почнеме</p>
+      <p class="q-title" style="font-size:19px; font-weight:500; color:var(--mist);">Одговори искрено — нема точни или погрешни одговори. Ова е само за тебе, никаде не се зачувува.</p>
+      <button class="start-btn" onclick="startQuiz()">Почни чек-ин →</button>
+    </div>
+
+    <!-- QUESTIONS -->
+    <div class="screen" id="screen-quiz">
+      <div class="progress" id="progressBar"></div>
+      <p class="q-label" id="qLabel">Прашање 1 од 5</p>
+      <h2 class="q-title" id="qTitle">Какво е твоето расположение денес?</h2>
+      <div class="scale" id="scaleRow"></div>
+      <div class="scale-labels"><span id="scaleLeft">Тешко</span><span id="scaleRight">Одлично</span></div>
+      <div class="nav-row">
+        <button class="ghost-btn" id="backBtn" onclick="prevQ()">← Назад</button>
+        <span></span>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="screen" id="screen-result">
+      <div class="result-top">
+        <svg id="starChart" viewBox="0 0 260 260" width="240" height="240"></svg>
+        <div class="result-text">
+          <div class="tag" id="resultTag">Твојата ѕвезда</div>
+          <h2 id="resultTitle">Балансирано, со простор за грижа</h2>
+          <p id="resultDesc">Еве краток преглед според твоите одговори.</p>
+        </div>
+      </div>
+
+      <div class="dims" id="dimsGrid"></div>
+
+      <div class="tip-box">
+        <div class="tl">Мал совет за тебе</div>
+        <p id="tipText"></p>
+      </div>
+
+      <button class="retry-btn" onclick="resetQuiz()">↺ Провери повторно</button>
+    </div>
+
+  </div>
+
+  <footer>
+    Направено како студентски проект инспириран од наодите на HBSC (Health Behaviour in School-aged Children). Не претставува медицински или психолошки совет — доколку се чувствуваш преоптоварено, разговарај со возрасен на доверба, училишен психолог или наставник.
+  </footer>
+</div>
+
+<script>
+/* ---------- ambient stars ---------- */
+const starsWrap = document.getElementById('stars');
+for(let i=0;i<45;i++){
+  const s = document.createElement('span');
+  s.style.left = Math.random()*100+'%';
+  s.style.top = Math.random()*100+'%';
+  s.style.animationDelay = (Math.random()*4)+'s';
+  s.style.width = s.style.height = (Math.random()>0.85 ? '3px':'2px');
+  starsWrap.appendChild(s);
+}
+
+/* ---------- quiz data ---------- */
+const questions = [
+  { key:'mood', label:'Расположение', title:'Какво е твоето расположение денес?', left:'Тешко', right:'Одлично' },
+  { key:'sleep', label:'Сон', title:'Како спиеше синоќа?', left:'Лошо', right:'Одморено' },
+  { key:'stress', label:'Стрес', title:'Колку притисок/стрес чувствуваш во моментов?', left:'Многу', right:'Малку', invert:true },
+  { key:'school', label:'Училиште', title:'Колку стресно ти е моментов од училишните обврски?', left:'Многу', right:'Малку', invert:true },
+  { key:'activity', label:'Активност', title:'Колку си бил/а физички активен/а деновиве?', left:'Воопшто', right:'Многу' },
+  { key:'social', label:'Поврзаност', title:'Колку поврзано/поддржано се чувствуваш од другари/семејство?', left:'Осамено', right:'Поврзано' },
+  { key:'selfesteem', label:'Самодоверба', title:'Колку задоволен/на си од себе во моментов?', left:'Малку', right:'Многу' },
+  { key:'digital', label:'Дигитален баланс', title:'Колку баланс чувствуваш помеѓу онлајн и офлајн време?', left:'Нема баланс', right:'Добар баланс' },
+];
+
+let current = 0;
+let answers = {};
+
+function startQuiz(){
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  renderProgress();
+  renderQuestion();
+}
+
+function renderProgress(){
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  questions.forEach((_, i) => {
+    const seg = document.createElement('i');
+    if(i < current) seg.classList.add('done');
+    else if(i === current) seg.classList.add('current');
+    bar.appendChild(seg);
+  });
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  document.getElementById('qLabel').textContent = `Прашање ${current+1} од ${questions.length}`;
+  document.getElementById('qTitle').textContent = q.title;
+  document.getElementById('scaleLeft').textContent = q.left;
+  document.getElementById('scaleRight').textContent = q.right;
+  document.getElementById('backBtn').style.visibility = current === 0 ? 'hidden' : 'visible';
+
+  const row = document.getElementById('scaleRow');
+  row.innerHTML = '';
+  for(let v=1; v<=5; v++){
+    const btn = document.createElement('button');
+    btn.textContent = v;
+    if(answers[q.key] === v) btn.classList.add('selected');
+    btn.onclick = () => selectAnswer(q.key, v);
+    row.appendChild(btn);
+  }
+  renderProgress();
+}
+
+function selectAnswer(key, value){
+  answers[key] = value;
+  renderQuestion();
+  setTimeout(() => {
+    if(current < questions.length - 1){
+      current++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 220);
+}
+
+function prevQ(){
+  if(current > 0){ current--; renderQuestion(); }
+}
+
+function resetQuiz(){
+  current = 0;
+  answers = {};
+  document.getElementById('screen-result').classList.remove('active');
+  document.getElementById('screen-intro').classList.add('active');
+}
+
+/* ---------- result rendering ---------- */
+function showResult(){
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-result').classList.add('active');
+
+  // normalize: stress is inverted (lower stress = better), so store "wellbeing value"
+  const vals = questions.map(q => {
+    let v = answers[q.key];
+    if(q.invert) v = 6 - v;
+    return { key:q.key, label:q.label, raw:answers[q.key], score:v };
+  });
+
+  drawStar(vals);
+  renderDims(vals);
+  renderVerdict(vals);
+}
+
+function renderDims(vals){
+  const grid = document.getElementById('dimsGrid');
+  grid.innerHTML = '';
+  vals.forEach(v => {
+    const d = document.createElement('div');
+    d.className = 'dim';
+    d.innerHTML = `<div class="dn">${v.label}</div><div class="dv">${v.score}/5</div>`;
+    grid.appendChild(d);
+  });
+}
+
+const tips = {
+  mood: "Забележи еден мал момент денес што те насмевна — дури и краток разговор со другар помага да се разбистри денот.",
+  sleep: "Обиди се вечерва да го исклучиш екранот 20-30 минути пред спиење — тоа му помага на мозокот побрзо да се смири.",
+  stress: "Кога притисокот расте, кратка пауза од 5 минути (дишење, шетка, музика) навистина ја намалува напнатоста.",
+  activity: "Не мора да е тренинг — 15-минутна шетка или танцување на омилена песна се брои како движење.",
+  social: "Испрати порака до другар/другарка денес, само да прашаш како е — поврзаноста расте од мали чекори.",
+  school: "Подели ги обврските на помали чекори и дозволи си кратка пауза по секоја завршена задача — тоа го намалува притисокот.",
+  selfesteem: "Запиши едно нешто што денес го направи добро, колку и да е мало — самодовербата расте од забележани мали победи.",
+  digital: "Пробај да одредиш едно време од денот кога екранот е целосно исклучен — дури и 30 минути офлајн можат да направат разлика.",
+};
+
+function renderVerdict(vals){
+  const total = vals.reduce((s,v)=>s+v.score,0);
+  const max = vals.length*5;
+  const pct = total/max;
+
+  const sorted = [...vals].sort((a,b)=>a.score-b.score);
+  const weakest = sorted[0];
+
+  let tag, title, desc;
+  if(pct >= 0.8){
+    tag = "Сјајна ѕвезда"; title = "Одлично те гледам денес ✨";
+    desc = "Твоите одговори покажуваат добар баланс во сите области. Продолжи со навиките што ти помагаат.";
+  } else if(pct >= 0.55){
+    tag = "Стабилна ѕвезда"; title = "Во ред си, со малку простор за грижа";
+    desc = `Најмногу внимание денес заслужува делот „${weakest.label.toLowerCase()}" — само мал чекор може да помогне.`;
+  } else {
+    tag = "Ѕвезда што бара грижа"; title = "Ден за малку повеќе нежност кон себе";
+    desc = `Изгледа дека „${weakest.label.toLowerCase()}" денес ти е најтешко. Тоа е сосема нормално — еве еден мал предлог.`;
+  }
+
+  document.getElementById('resultTag').textContent = tag;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultDesc').textContent = desc;
+  document.getElementById('tipText').textContent = tips[weakest.key];
+}
+
+/* ---------- constellation / radar chart ---------- */
+function drawStar(vals){
+  const svg = document.getElementById('starChart');
+  const size = 260, cx = size/2, cy = size/2, maxR = 92;
+  const n = vals.length;
+  const ns = 'http://www.w3.org/2000/svg';
+
+  svg.innerHTML = '';
+
+  // grid rings
+  for(let ring=1; ring<=5; ring++){
+    const r = (ring/5)*maxR;
+    let pts = [];
+    for(let i=0;i<n;i++){
+      const ang = (Math.PI*2*i/n) - Math.PI/2;
+      pts.push(`${cx + r*Math.cos(ang)},${cy + r*Math.sin(ang)}`);
+    }
+    const poly = document.createElementNS(ns, 'polygon');
+    poly.setAttribute('points', pts.join(' '));
+    poly.setAttribute('fill', 'none');
+    poly.setAttribute('stroke', ring===5 ? 'rgba(175,196,206,0.35)' : 'rgba(175,196,206,0.12)');
+    poly.setAttribute('stroke-width', '1');
+    svg.appendChild(poly);
+  }
+
+  // axis lines + labels
+  for(let i=0;i<n;i++){
+    const ang = (Math.PI*2*i/n) - Math.PI/2;
+    const x2 = cx + maxR*Math.cos(ang), y2 = cy + maxR*Math.sin(ang);
+    const line = document.createElementNS(ns,'line');
+    line.setAttribute('x1',cx); line.setAttribute('y1',cy);
+    line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+    line.setAttribute('stroke','rgba(175,196,206,0.18)');
+    svg.appendChild(line);
+
+    const lx = cx + (maxR+20)*Math.cos(ang);
+    const ly = cy + (maxR+13)*Math.sin(ang);
+    const text = document.createElementNS(ns,'text');
+    text.setAttribute('x', lx); text.setAttribute('y', ly);
+    text.setAttribute('fill', '#AFC4CE');
+    text.setAttribute('font-size', '8');
+    text.setAttribute('font-family', "'JetBrains Mono', monospace");
+    text.setAttribute('text-anchor','middle');
+    text.textContent = vals[i].label;
+    svg.appendChild(text);
+  }
+
+  // data polygon
+  let dataPts = [];
+  let dots = [];
+  vals.forEach((v,i) => {
+    const ang = (Math.PI*2*i/n) - Math.PI/2;
+    const r = (v.score/5)*maxR;
+    const x = cx + r*Math.cos(ang), y = cy + r*Math.sin(ang);
+    dataPts.push(`${x},${y}`);
+    dots.push([x,y]);
+  });
+
+  const shape = document.createElementNS(ns,'polygon');
+  shape.setAttribute('points', dataPts.join(' '));
+  shape.setAttribute('fill', 'rgba(255,137,102,0.22)');
+  shape.setAttribute('stroke', '#FF8966');
+  shape.setAttribute('stroke-width','2');
+  shape.style.opacity = '0';
+  shape.style.transformOrigin = `${cx}px ${cy}px`;
+  shape.style.transform = 'scale(0.6)';
+  shape.style.transition = 'all .6s cubic-bezier(.2,.8,.2,1)';
+  svg.appendChild(shape);
+  requestAnimationFrame(()=>{ shape.style.opacity='1'; shape.style.transform='scale(1)'; });
+
+  dots.forEach(([x,y]) => {
+    const dot = document.createElementNS(ns,'circle');
+    dot.setAttribute('cx',x); dot.setAttribute('cy',y); dot.setAttribute('r','3.5');
+    dot.setAttribute('fill', '#8FD9C4');
+    svg.appendChild(dot);
+  });
+}
+</script>
+
+</body>
+</html>
